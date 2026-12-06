@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KF Privatrecht">
+<meta name="theme-color" content="#a3141b">
+<title>KlausurFit Privatrecht</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, prüfungsnah – ein Lernwerkzeug, kein Poster
+   IDEA: Karteikarte + roter Gesetzbuch-Einband
+   PICTURE: die große linierte Karteikarte ist das Bild
+   COLOUR and TYPE: Gesetzbuch-Rot als Feld oben, weißes Papier, Tinte; Inter Tight + Inter
+   LAYOUT: Kopf mit Filter, ein Arbeitsfeld, Tab-Leiste unten (iPhone) */
+:root{--bg:#f3f2ef;--card:#fff;--ink:#17171a;--mute:#5d5d66;--line:#e2e0db;--rule:#dfe6ef;--red:#a3141b;--redink:#a3141b;--redsoft:#fbe8e9;--ok:#1b7442;--oksoft:#e3f3e9;--chip:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121214;--card:#1c1c20;--ink:#f1f0ee;--mute:#a4a4ad;--line:#2d2d33;--rule:#26303b;--red:#7e1015;--redink:#ff6b70;--redsoft:#3a1a1c;--ok:#55c787;--oksoft:#16301f;--chip:#1c1c20}}
+:root[data-theme=dark]{--bg:#121214;--card:#1c1c20;--ink:#f1f0ee;--mute:#a4a4ad;--line:#2d2d33;--rule:#26303b;--red:#7e1015;--redink:#ff6b70;--redsoft:#3a1a1c;--ok:#55c787;--oksoft:#16301f;--chip:#1c1c20}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;color:inherit}
+header{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) max(4vw,16px) 14px}
+.hwrap,main{max-width:760px;margin:0 auto}
+h1{font:700 26px/1.1 "Inter Tight",Inter,sans-serif;margin:0 0 2px;letter-spacing:-.01em}
+.sub{opacity:.85;font-size:14px;margin:0 0 12px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:rgba(255,255,255,.16);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:#fff;padding:8px 12px;border-radius:8px;min-height:38px;cursor:pointer;font-weight:500}
+.seg button.on{background:#fff;color:#a3141b}
+header select{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:9px 10px;min-height:44px;font-size:16px;max-width:100%}
+header select option{color:#17171a}
+#stars button{letter-spacing:.04em}
+.st{color:#c8860d;letter-spacing:.05em;white-space:nowrap}
+.boxes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.boxes div{background:var(--card);border:1px solid var(--line);border-radius:8px;text-align:center;padding:5px 2px;font-size:12px;color:var(--mute);line-height:1.25}
+.boxes b{display:block;font-size:16px;color:var(--ink)}
+main{padding:18px max(4vw,16px) calc(96px + env(safe-area-inset-bottom))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin-bottom:10px}
+.meter{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;max-width:220px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0;cursor:pointer;box-shadow:0 1px 0 var(--line),0 10px 28px -18px rgba(0,0,0,.35);overflow:hidden}
+.card .in{min-height:300px;padding:22px 20px 26px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--rule) 31px,var(--rule) 32px);background-position:0 58px;border-top:3px solid var(--redink);display:flex;flex-direction:column;gap:12px}
+.card.anim .in{animation:flip .28s ease}
+@keyframes flip{from{transform:rotateX(70deg);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.card.anim .in{animation:none}}
+.tag{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.big{font:700 26px/1.2 "Inter Tight",Inter,sans-serif;text-wrap:balance;margin:auto 0}
+.ans{font-size:17px;line-height:1.6}
+.norm{display:inline-block;align-self:flex-start;background:var(--redsoft);color:var(--redink);font-weight:600;border-radius:6px;padding:3px 9px;white-space:nowrap;font-size:15px}
+.hint{color:var(--mute);font-size:13px;margin-top:auto}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.b{border:0;border-radius:12px;min-height:52px;font-weight:600;cursor:pointer;font-size:16px}
+.b.full{grid-column:1/-1;background:var(--ink);color:var(--bg)}
+.b.no{background:var(--redsoft);color:var(--redink)}
+.b.yes{background:var(--oksoft);color:var(--ok)}
+.b.ghost{background:var(--card);border:1px solid var(--line)}
+.b:focus-visible,.chip:focus-visible,.card:focus-visible,.opt:focus-visible,nav button:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px 20px;text-align:center;color:var(--mute)}
+.sum{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:24px 20px}
+.sum h2{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+.steps{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.steps li{padding:12px 16px;border-top:1px solid var(--line);font-size:16px;cursor:pointer}
+.steps li:first-child{border-top:0}
+.steps li.sub{padding-left:36px;font-size:15px;color:var(--mute)}
+.steps li.hid{color:transparent;text-shadow:0 0 9px rgba(120,120,130,.55);user-select:none}
+.steps li.nx{box-shadow:inset 3px 0 0 var(--redink)}
+h2.t{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 12px}
+.q{font-size:18px;font-weight:600;line-height:1.45;margin:4px 0 14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px 14px;min-height:48px;cursor:pointer;font-size:16px}
+.opt.r{background:var(--oksoft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.w{background:var(--redsoft);border-color:var(--redink);color:var(--redink)}
+.ex{margin-top:12px;background:var(--card);border-left:3px solid var(--ink);border-radius:8px;padding:12px 14px;font-size:15px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin-bottom:14px}
+.box h3{font:700 18px/1.25 "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+.box ul{margin:0 0 10px;padding-left:20px}.box li{margin:4px 0}
+.box p{margin:0 0 10px}
+.k{background:var(--oksoft);color:var(--ok);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:600;white-space:nowrap}
+.g{background:var(--line);color:var(--mute);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:600;white-space:nowrap}
+.small{font-size:13px;color:var(--mute)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:760px}
+nav button{border:0;background:none;padding:10px 2px 12px;min-height:56px;font-size:12.5px;font-weight:600;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font:700 18px/1 "Inter Tight",Inter,sans-serif}
+nav button.on{color:var(--redink)}
+header select{flex:1 1 140px}
+@media (max-width:600px){header{padding-bottom:10px}h1{font-size:22px}.sub{display:none}h1{margin-bottom:10px}.filters{gap:6px}.card .in{min-height:230px;padding:16px 16px 20px}.boxes{margin-bottom:8px}.boxes div{padding:3px 2px}.boxes b{font-size:14px}.chips{margin-bottom:10px;gap:6px}.chip{min-height:36px;padding:6px 12px}main{padding-top:12px}.bar{margin-bottom:6px}}
+@media (max-width:420px){.big{font-size:22px}.seg button{padding:7px 9px}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <h1>KlausurFit · Privatrecht</h1>
+  <p class="sub">Modul 2 · Rechtswissenschaftliche Grundlagen II</p>
+  <div class="filters">
+    <div class="seg" id="mode"><button data-m="alle">Alle</button><button data-m="nur">nur</button><button data-m="bis">bis</button></div>
+    <select id="le" aria-label="Lerneinheit"></select>
+    <div class="seg" id="stars" aria-label="Relevanz"><button data-s="3">★★★</button><button data-s="2">ab ★★</button><button data-s="1">alle ★</button></div>
+  </div>
+</div></header>
+<main id="main"></main>
+<nav><div class="in" id="tabs">
+  <button data-t="karten"><b>▭</b>Karten</button>
+  <button data-t="paras"><b>§</b>Paragrafen</button>
+  <button data-t="schema"><b>≡</b>Schemata</button>
+  <button data-t="drill"><b>?</b>Drill</button>
+  <button data-t="fokus"><b>!</b>Fokus</button>
+</div></nav>
+
+<script>
+{
+const LE={1:"Einführung & Gutachtenstil",2:"Rechtsgeschäft & Vertrag",3:"Rechts- & Geschäftsfähigkeit",4:"Stellvertretung",5:"Eigentum, Besitz, § 812",6:"Handels- & Gesellschaftsrecht",7:"Delikt § 823 (Grundzüge)"};
+
+/* [LE, Sterne 3/2/1, Vorderseite, Rückseite, Norm] */
+const CARDS=[
+[1,3,"Anspruch","Recht, von einem anderen ein Tun oder Unterlassen zu verlangen.","§ 194 I BGB"],
+[1,2,"Anspruchsgrundlage","Norm, aus der sich ein Anspruch ergibt: Tatbestand + Rechtsfolge.",""],
+[1,3,"Die 4 W-Fragen","Wer will was von wem woraus?",""],
+[1,3,"Gutachtenstil – 4 Schritte","Obersatz (Konjunktiv) → Definition → Subsumtion → Ergebnis.",""],
+[1,2,"Urteilsstil","Ergebnis zuerst, dann Begründung – nur für Unproblematisches.",""],
+[1,3,"Reihenfolge der Anspruchsgrundlagen","Vertrag → quasivertraglich (§ 179) → dinglich (§ 985) → Delikt (§ 823) → Bereicherung (§ 812).",""],
+[1,2,"Subsumtion","Sachverhalt unter die Merkmale der Norm einordnen – immer begründen.",""],
+[1,2,"Privatrecht vs. öffentliches Recht","Gleichordnung vs. Über-/Unterordnung. Staat als Käufer = Privatrecht.",""],
+[1,1,"lex specialis","Speziellere Norm verdrängt die allgemeine (HGB vor BGB).",""],
+[1,1,"Aufbau des BGB","5 Bücher: AT, Schuldrecht, Sachenrecht, Familien-, Erbrecht – Klammerprinzip.",""],
+[1,1,"Schuldverhältnis","Gläubiger kann vom Schuldner eine Leistung fordern; entsteht durch Vertrag oder Gesetz.","§ 241 I BGB"],
+[2,1,"Privatautonomie","Freiheit, die eigenen Rechtsverhältnisse selbst zu gestalten.","Art. 2 I GG"],
+[2,1,"Vertragsfreiheit – 5 Teile","Abschluss, Partnerwahl, Inhalt, Form, Auflösung.",""],
+[2,1,"Grenzen der Privatautonomie","Gesetzliches Verbot, Sittenwidrigkeit, Schutzvorschriften.","§§ 134, 138 BGB"],
+[2,2,"Rechtsgeschäft","Verhalten, das eine beabsichtigte Rechtsfolge herbeiführt.",""],
+[2,3,"Vertrag","Zwei übereinstimmende, aufeinander bezogene Willenserklärungen: Angebot + Annahme.","§§ 145 ff. BGB"],
+[2,3,"essentialia negotii","Wesentliche Vertragsbestandteile – beim Kauf: Parteien, Kaufsache, Preis.",""],
+[2,3,"Angebot","Empfangsbedürftige WE, so gefasst, dass ein einfaches „Ja“ zur Annahme genügt.","§ 145 BGB"],
+[2,3,"invitatio ad offerendum","Aufforderung zur Abgabe eines Angebots – ohne Rechtsbindungswillen (Schaufenster, Shop, Anzeige).",""],
+[2,3,"Annahme","Empfangsbedürftige WE, die dem Angebot vorbehaltlos zustimmt.","§§ 146 ff. BGB"],
+[2,3,"Annahme mit Änderungen","Ablehnung + neues Angebot.","§ 150 II BGB"],
+[2,3,"Willenserklärung","Willensäußerung, die auf eine Rechtsfolge gerichtet ist.",""],
+[2,1,"Objektiver Tatbestand der WE","Aus Sicht eines Dritten Äußerung eines Rechtsfolgewillens – ausdrücklich oder konkludent. In der Klausur kurz.",""],
+[2,1,"Schweigen als WE","Nur wenn vereinbart oder gesetzlich bestimmt (z. B. unter Kaufleuten).","§ 362 I HGB"],
+[2,3,"Handlungswille","Wille, überhaupt zu handeln. Fehlt → keine WE (Hypnose, Reflex).",""],
+[2,3,"Erklärungswille","Bewusstsein, rechtlich Erhebliches zu erklären. Fehlt → WE wirksam, aber anfechtbar (h. M.).",""],
+[2,3,"Geschäftswille","Wille zu einer bestimmten Rechtsfolge. Fehlt → WE wirksam, aber anfechtbar.","§§ 119 ff. BGB"],
+[2,2,"Auslegung","Objektiver Empfängerhorizont: Wie durfte ein verständiger Dritter es verstehen?","§§ 133, 157 BGB"],
+[2,3,"Wirksamwerden empfangsbedürftiger WE","Abgabe + Zugang + kein Widerruf.","§ 130 I BGB"],
+[2,3,"Abgabe","WE wird willentlich in Richtung Empfänger auf den Weg gebracht.",""],
+[2,3,"Zugang","WE gelangt so in den Machtbereich des Empfängers, dass er normalerweise Kenntnis nehmen kann.","§ 130 I 1 BGB"],
+[2,2,"Widerruf","Muss vorher oder gleichzeitig mit der WE zugehen.","§ 130 I 2 BGB"],
+[2,2,"Abhanden gekommene WE","Ohne Willen in Verkehr gebracht → keine Abgabe (a. A. vertretbar).",""],
+[2,2,"Anfechtung in der Klausur","Nicht prüfen – nur „wirksam, aber anfechtbar“. Folge: nichtig von Anfang an.","§ 142 I BGB"],
+[2,3,"Kaufvertrag – Pflichten","Verkäufer: übergeben + übereignen. Käufer: zahlen + abnehmen.","§ 433 BGB"],
+[2,2,"Schenkung","Unentgeltliche Zuwendung; Formmangel durch Bewirkung geheilt.","§§ 516, 518 BGB"],
+[2,1,"Miete vs. Leihe","Entgeltliche vs. unentgeltliche Gebrauchsüberlassung.","§§ 535, 598 BGB"],
+[2,1,"Dienst- vs. Werkvertrag","Tätigkeit geschuldet vs. Erfolg geschuldet.","§§ 611, 631 BGB"],
+[2,1,"Pacht, Auftrag, Bürgschaft","Gebrauch + Früchte gegen Entgelt · unentgeltliche Geschäftsbesorgung · Einstehen für fremde Schuld.","§§ 581, 662, 765 BGB"],
+[3,2,"Rechtsfähigkeit","Fähigkeit, Träger von Rechten und Pflichten zu sein – Mensch ab Vollendung der Geburt.","§ 1 BGB"],
+[3,1,"Juristische Personen","Selbst rechtsfähig: GmbH, AG, e. V., eG.",""],
+[3,1,"Rechtsfähige Personengesellschaften","GbR, OHG, KG – rechtsfähig, aber keine juristischen Personen.",""],
+[3,2,"Geschäftsfähigkeit","Fähigkeit, Rechtsgeschäfte wirksam vorzunehmen. Guter Glaube daran wird nicht geschützt.",""],
+[3,3,"Geschäftsunfähigkeit","Unter 7 oder dauerhaft krankhafte Geistesstörung → WE nichtig.","§§ 104, 105 I BGB"],
+[3,1,"Geschäft des täglichen Lebens","Volljähriger Geschäftsunfähiger: geringwertiges Geschäft wirksam, sobald bewirkt.","§ 105a BGB"],
+[3,3,"Beschränkte Geschäftsfähigkeit","Von 7 bis unter 18.","§§ 106, 2 BGB"],
+[3,3,"Lediglich rechtlich vorteilhaft","Verbessert nur die Rechtsstellung (rein rechtlich). Kauf: nie. Schenkung, Übereignung an ihn: ja.","§ 107 BGB"],
+[3,3,"Einwilligung","Vorherige Zustimmung.","§ 183 S. 1 BGB"],
+[3,3,"Genehmigung","Nachträgliche Zustimmung; bis dahin schwebend unwirksam.","§§ 108 I, 184 I BGB"],
+[3,3,"Taschengeldparagraf","Wirksam, wenn mit überlassenen Mitteln vollständig bezahlt – nicht bei Raten oder „zahlt später“.","§ 110 BGB"],
+[4,3,"Stellvertretung – Voraussetzungen","Eigene WE · im fremden Namen · mit Vertretungsmacht.","§ 164 I BGB"],
+[4,3,"Bote vs. Vertreter","Bote überbringt fremde WE ohne Spielraum; Vertreter gibt eigene WE ab.",""],
+[4,3,"Minderjähriger als Vertreter","Möglich – für ihn rechtlich neutral. Geschäftsunfähiger nicht.","§ 165 BGB"],
+[4,3,"Offenkundigkeit","Erkennbar im fremden Namen – ausdrücklich oder aus den Umständen. Sonst Eigengeschäft.","§ 164 I 2, II BGB"],
+[4,2,"Unternehmensbezogenes Geschäft","Im Zweifel wird der Unternehmensinhaber Vertragspartner.",""],
+[4,3,"Geschäft für den, den es angeht","Bargeschäft des täglichen Lebens: Offenkundigkeit entbehrlich.",""],
+[4,2,"Vertretungsmacht","Befugnis, für einen anderen zu handeln – durch Vollmacht oder Gesetz.",""],
+[4,3,"Vollmacht","Rechtsgeschäftlich erteilte Vertretungsmacht; formfrei, innen oder außen.","§§ 166 II, 167 BGB"],
+[4,3,"Erlöschen der Vollmacht","Mit Ende des Grundverhältnisses (Kündigung) oder durch Widerruf.","§ 168 BGB"],
+[4,2,"Gesetzliche Vertretungsmacht","Eltern § 1629 · GbR § 720 · OHG § 124 HGB · GmbH-GF § 35 GmbHG.",""],
+[4,3,"Duldungsvollmacht","Vertretener kennt das Handeln und duldet es.",""],
+[4,3,"Anscheinsvollmacht","Vertretener kennt es nicht, hätte es aber erkennen und verhindern können.",""],
+[4,3,"Vertreter ohne Vertretungsmacht","Vertrag schwebend unwirksam – Genehmigung möglich (auch bei Überschreiten).","§§ 177 I, 184 I BGB"],
+[4,3,"Haftung ohne Vertretungsmacht","Dritter wählt Erfüllung oder Schadensersatz vom Vertreter – nicht, wenn er den Mangel kannte.","§ 179 I, III BGB"],
+[5,2,"Verpflichtungsgeschäft","Begründet eine Leistungspflicht (Kaufvertrag).",""],
+[5,2,"Verfügungsgeschäft","Überträgt, belastet, ändert oder hebt ein Recht unmittelbar auf (Übereignung).",""],
+[5,3,"Trennungsprinzip","Verpflichtung und Verfügung sind getrennte Geschäfte – Barkauf = 3 Geschäfte.",""],
+[5,3,"Abstraktionsprinzip","Wirksamkeit unabhängig voneinander: nichtiger Kaufvertrag ≠ kein Eigentum.",""],
+[5,3,"Besitz","Tatsächliche Sachherrschaft – Tatsache, kein Recht.","§ 854 I BGB"],
+[5,1,"Besitzdiener","Übt Sachherrschaft weisungsgebunden für einen anderen aus – kein Besitzer.","§ 855 BGB"],
+[5,1,"Mittelbarer Besitz","Besitzmittler (Mieter) besitzt für den Oberbesitzer (Vermieter).","§ 868 BGB"],
+[5,3,"Eigentum","Rechtliche Sachherrschaft.","§ 903 BGB"],
+[5,3,"Übereignung beweglicher Sachen","Einigung · Übergabe · Einigsein · Berechtigung.","§ 929 S. 1 BGB"],
+[5,3,"Einigung (§ 929)","Dinglicher Vertrag über den Eigentumsübergang – nicht der Kaufvertrag. Für den Erwerber lediglich rechtlich vorteilhaft.",""],
+[5,2,"Übergabe","Veräußerer gibt jeden Besitz auf, Erwerber erlangt Besitz.",""],
+[5,2,"Berechtigung","Eigentümer oder vom Eigentümer ermächtigt.","§ 185 BGB"],
+[5,1,"Grundstücke","Auflassung (Notar) + Eintragung im Grundbuch.","§§ 873, 925 BGB"],
+[5,3,"Gutgläubiger Erwerb","Bösgläubig bei Kenntnis oder grober Fahrlässigkeit. Geschützt nur der Glaube an Eigentum, nicht an Verfügungsbefugnis.","§ 932 BGB"],
+[5,3,"Abhandenkommen","Unfreiwilliger Besitzverlust → kein gutgläubiger Erwerb.","§ 935 I BGB"],
+[5,1,"Eigentumsvermutung","Der Besitzer gilt als Eigentümer.","§ 1006 I 1 BGB"],
+[5,3,"Herausgabeanspruch","Eigentümer · Besitzer · kein Recht zum Besitz.","§§ 985, 986 BGB"],
+[5,3,"Leistungskondiktion","Etwas erlangt · durch Leistung · ohne Rechtsgrund.","§ 812 I 1 Alt. 1 BGB"],
+[5,2,"„Etwas erlangt“","Jeder vermögenswerte Vorteil (Eigentum, Besitz, Forderung).",""],
+[5,2,"Leistung","Bewusste, zweckgerichtete Mehrung fremden Vermögens.",""],
+[5,2,"Ohne Rechtsgrund","Kein wirksamer Vertrag – z. B. Minderjähriger oder angefochten.",""],
+[6,1,"Handelsrecht","Sonderprivatrecht der Kaufleute; HGB vor BGB.",""],
+[6,3,"Istkaufmann","Gewerbe · Handelsgewerbe · Betreiben.","§ 1 I HGB"],
+[6,3,"Gewerbe","Selbstständig, erkennbar, planmäßig auf Dauer, erlaubt, mit Gewinnabsicht, kein freier Beruf.",""],
+[6,2,"Selbstständig / planmäßig","Weisungsfrei mit eigenem Risiko · auf viele Geschäfte angelegt (Saisonstand reicht).",""],
+[6,2,"Freie Berufe","Ärzte, Anwälte, Notare, Architekten – kein Gewerbe.","§ 1 II PartGG"],
+[6,3,"Handelsgewerbe","Gewerbe, das nach Art oder Umfang einen kaufmännischen Geschäftsbetrieb erfordert.","§ 1 II HGB"],
+[6,2,"Betreiben","Wer aus den Geschäften persönlich berechtigt und verpflichtet wird – nicht der Prokurist.",""],
+[6,2,"Kannkaufmann","Kleingewerbe + freiwillige Eintragung (konstitutiv).","§ 2 HGB"],
+[6,2,"Formkaufmann","OHG, KG, GmbH, AG – nicht die GbR.","§ 6 HGB"],
+[6,3,"Prokura","Vollmacht für alle Geschäfte eines Handelsgewerbes; nach außen unbeschränkbar. Prüfen bei „Vertretungsmacht“.","§§ 49, 50 HGB"],
+[6,1,"Handelsregister & § 15 HGB","Nicht eingetragene Pflicht-Tatsache kann Dritten nicht entgegengehalten werden.","§ 15 HGB"],
+[6,2,"Gesellschaft","Vertragliche Vereinigung von Personen zu einem gemeinsamen Zweck.",""],
+[6,2,"GbR","Gesellschaftsvertrag (formfrei), gemeinsamer Zweck, kein Handelsgewerbe; rechtsfähig.","§ 705 BGB"],
+[6,3,"GbR – Vertretung","Gesamtvertretung durch alle, wenn der Vertrag nichts regelt.","§§ 715, 720 I BGB"],
+[6,3,"GbR – Haftung","Gesellschafter persönlich, unbeschränkt, akzessorisch – erst Gesellschaftsschuld prüfen.","§ 721 BGB"],
+[6,2,"OHG","Handelsgewerbe unter gemeinsamer Firma, keine Haftungsbeschränkung.","§ 105 HGB"],
+[6,3,"OHG – Vertretung","Jeder Gesellschafter allein (Einzelvertretung).","§§ 116, 124 HGB"],
+[6,3,"OHG – Haftung","Persönlich und unbeschränkt.","§ 126 HGB"],
+[6,2,"KG","Komplementäre (voll) + Kommanditisten (bis zur Einlage).","§ 161 HGB"],
+[6,3,"Kommanditist","Keine Geschäftsführung, keine Vertretung; haftet nur bis zur Einlage.","§§ 164, 170, 171 HGB"],
+[6,3,"GmbH & Co. KG – Vertretung","KG ← Komplementär-GmbH ← deren Geschäftsführer.","§§ 161 II, 124 HGB, § 35 GmbHG"],
+[6,2,"GmbH","Juristische Person, Formkaufmann, entsteht mit Eintragung; Stammkapital 25.000 €.","§§ 5, 13 GmbHG"],
+[6,3,"GmbH – Vertretung & Haftung","Geschäftsführer vertritt; es haftet nur das Gesellschaftsvermögen.","§§ 13 II, 35 GmbHG"],
+[6,1,"AG","Juristische Person; Vorstand vertritt, Aufsichtsrat kontrolliert, keine persönliche Haftung.","§§ 1, 78 AktG"],
+[6,1,"Arbeitgeber bei der GmbH","Lohnschuldner ist die GmbH, nicht der Geschäftsführer.",""],
+[7,3,"§ 823 I – Schema","Rechtsgutverletzung · Handlung · Kausalität · Rechtswidrigkeit · Verschulden · Schaden.","§ 823 I BGB"],
+[7,2,"Geschützte Rechtsgüter","Leben, Körper, Gesundheit, Freiheit, Eigentum, sonstige absolute Rechte – nicht reines Vermögen.",""],
+[7,1,"Kausalität","Conditio sine qua non + Adäquanz.",""],
+[7,1,"Rechtswidrigkeit","Indiziert; entfällt bei Notwehr, Notstand, Einwilligung.",""],
+[7,2,"Verschulden","Vorsatz oder (einfache) Fahrlässigkeit. Skript sagt fälschlich „grob“.","§ 276 BGB"],
+[7,1,"Schaden","Differenzhypothese: Vermögenslage mit vs. ohne Ereignis.",""]
+];
+
+/* [LE, Norm, Inhalt, Sterne] */
+const PARAS=[
+[3,"§ 1 BGB","Rechtsfähigkeit beginnt mit Vollendung der Geburt.",1],
+[3,"§ 2 BGB","Volljährigkeit mit Vollendung des 18. Lebensjahres.",1],
+[2,"§ 90 BGB","Sachen sind nur körperliche Gegenstände.",1],
+[3,"§ 104 BGB","Geschäftsunfähig: unter 7 Jahre (Nr. 1) oder dauerhafte krankhafte Geistesstörung (Nr. 2).",3],
+[3,"§ 105 I BGB","Die Willenserklärung eines Geschäftsunfähigen ist nichtig.",3],
+[3,"§ 106 BGB","Minderjährige ab 7 sind beschränkt geschäftsfähig.",2],
+[3,"§ 107 BGB","Minderjähriger braucht die Einwilligung des gesetzlichen Vertreters – außer bei lediglich rechtlichem Vorteil.",3],
+[3,"§ 108 I BGB","Vertrag ohne Einwilligung: Wirksamkeit hängt von der Genehmigung ab (schwebend unwirksam).",3],
+[3,"§ 110 BGB","Taschengeldparagraf: wirksam, wenn mit überlassenen Mitteln vollständig bewirkt.",3],
+[2,"§ 130 I 1 BGB","Empfangsbedürftige WE unter Abwesenden wird mit Zugang wirksam.",3],
+[2,"§ 130 I 2 BGB","WE wird nicht wirksam, wenn vorher oder gleichzeitig ein Widerruf zugeht.",3],
+[2,"§ 133 BGB","Auslegung einer WE: wirklicher Wille, nicht buchstäblicher Sinn.",2],
+[2,"§ 157 BGB","Verträge nach Treu und Glauben mit Rücksicht auf die Verkehrssitte auslegen.",1],
+[2,"§ 134 BGB","Verstoß gegen ein gesetzliches Verbot → Rechtsgeschäft nichtig.",1],
+[2,"§ 138 BGB","Sittenwidriges Rechtsgeschäft ist nichtig.",1],
+[2,"§ 142 I BGB","Angefochtenes Rechtsgeschäft ist von Anfang an nichtig.",3],
+[2,"§ 145 BGB","Antrag (Angebot); der Antragende ist an seinen Antrag gebunden.",2],
+[2,"§ 150 II BGB","Annahme unter Änderungen = Ablehnung + neuer Antrag.",3],
+[4,"§ 164 I BGB","Eigene WE im Namen des Vertretenen mit Vertretungsmacht wirkt für und gegen ihn.",3],
+[4,"§ 164 II BGB","Handeln im fremden Namen nicht erkennbar → Eigengeschäft des Handelnden.",3],
+[4,"§ 165 BGB","Auch ein beschränkt Geschäftsfähiger kann Vertreter sein.",3],
+[4,"§ 167 BGB","Vollmacht wird gegenüber dem Vertreter oder dem Dritten erteilt; formfrei.",2],
+[4,"§ 168 BGB","Vollmacht erlischt mit dem Grundverhältnis (S. 1); frei widerruflich (S. 2).",3],
+[4,"§ 177 I BGB","Vertrag des Vertreters ohne Vertretungsmacht: Wirksamkeit hängt von der Genehmigung des Vertretenen ab.",3],
+[4,"§ 179 I BGB","Vertreter ohne Vertretungsmacht haftet nach Wahl des Dritten auf Erfüllung oder Schadensersatz.",3],
+[3,"§ 183 BGB","Einwilligung = vorherige Zustimmung; widerruflich bis zur Vornahme.",3],
+[3,"§ 184 I BGB","Genehmigung = nachträgliche Zustimmung; wirkt zurück.",3],
+[5,"§ 185 BGB","Verfügung eines Nichtberechtigten ist wirksam mit Einwilligung des Berechtigten.",2],
+[1,"§ 194 I BGB","Anspruch = Recht, von einem anderen ein Tun oder Unterlassen zu verlangen.",2],
+[1,"§ 241 I BGB","Schuldverhältnis: Gläubiger kann vom Schuldner eine Leistung fordern.",1],
+[2,"§ 311 I BGB","Schuldverhältnis durch Rechtsgeschäft entsteht grundsätzlich durch Vertrag.",1],
+[6,"§ 421 BGB","Gesamtschuldner: Jeder schuldet die ganze Leistung, der Gläubiger fordert nur einmal.",1],
+[2,"§ 433 I BGB","Verkäufer: Übergabe und Übereignung der Sache, frei von Mängeln.",3],
+[2,"§ 433 II BGB","Käufer: Kaufpreis zahlen und Sache abnehmen.",3],
+[2,"§ 516 BGB","Schenkung = unentgeltliche Zuwendung.",1],
+[2,"§ 518 BGB","Schenkungsversprechen: notarielle Form; Heilung durch Bewirkung.",1],
+[2,"§ 535 BGB","Mietvertrag: Gebrauchsüberlassung gegen Miete.",1],
+[2,"§ 598 BGB","Leihe: unentgeltliche Gebrauchsüberlassung.",1],
+[2,"§ 611 BGB","Dienstvertrag: Dienste gegen Vergütung.",1],
+[2,"§ 631 BGB","Werkvertrag: Herstellung eines Werks gegen Vergütung.",1],
+[6,"§ 705 BGB","GbR: Gesellschaftsvertrag zur Förderung eines gemeinsamen Zwecks (I); rechtsfähig (II).",2],
+[6,"§ 715 BGB","GbR: Geschäftsführung grundsätzlich gemeinschaftlich.",2],
+[6,"§ 720 I BGB","GbR: Gesamtvertretung durch alle Gesellschafter.",3],
+[6,"§ 721 BGB","GbR: persönliche, unbeschränkte Haftung der Gesellschafter.",3],
+[5,"§ 812 I 1 Alt. 1 BGB","Herausgabe des durch Leistung ohne Rechtsgrund Erlangten (Leistungskondiktion).",3],
+[5,"§ 818 BGB","Umfang der Bereicherung: Nutzungen, Wertersatz, Entreicherung.",1],
+[7,"§ 823 I BGB","Schadensersatz bei vorsätzlicher oder fahrlässiger, widerrechtlicher Verletzung von Leben, Körper, Gesundheit, Freiheit, Eigentum oder sonstigem Recht.",3],
+[5,"§ 854 I BGB","Besitz wird durch Erlangung der tatsächlichen Gewalt erworben.",2],
+[5,"§ 855 BGB","Besitzdiener (weisungsgebunden, kein Besitzer).",1],
+[5,"§ 868 BGB","Mittelbarer Besitz.",1],
+[5,"§ 903 BGB","Eigentümer kann mit der Sache nach Belieben verfahren.",2],
+[5,"§ 929 S. 1 BGB","Übereignung beweglicher Sachen: Einigung + Übergabe.",3],
+[5,"§ 932 BGB","Gutgläubiger Erwerb vom Nichtberechtigten; bösgläubig bei Kenntnis oder grober Fahrlässigkeit (II).",3],
+[5,"§ 935 I BGB","Kein gutgläubiger Erwerb an gestohlenen, verlorenen, abhanden gekommenen Sachen.",3],
+[5,"§ 985 BGB","Eigentümer kann vom Besitzer Herausgabe verlangen.",3],
+[5,"§ 986 BGB","Besitzer darf die Herausgabe verweigern, wenn er ein Recht zum Besitz hat.",3],
+[5,"§ 1006 BGB","Vermutung: Der Besitzer ist Eigentümer.",1],
+[4,"§ 1629 BGB","Eltern vertreten das Kind (gemeinschaftlich).",1],
+[6,"§ 1 HGB","Kaufmann ist, wer ein Handelsgewerbe betreibt (I); Definition Handelsgewerbe (II).",3],
+[6,"§ 2 HGB","Kannkaufmann durch Eintragung ins Handelsregister.",2],
+[6,"§ 6 HGB","Formkaufmann: Handelsgesellschaften.",2],
+[6,"§ 15 HGB","Publizität des Handelsregisters.",1],
+[6,"§ 49 HGB","Umfang der Prokura: alle Geschäfte eines Handelsgewerbes.",3],
+[6,"§ 50 HGB","Beschränkung der Prokura ist Dritten gegenüber unwirksam.",3],
+[6,"§ 105 HGB","OHG: Begriff (I), rechtsfähig (II), GbR-Recht ergänzend (III).",2],
+[6,"§ 116 HGB","OHG: Einzelgeschäftsführung.",1],
+[6,"§ 124 HGB","OHG: Einzelvertretung.",3],
+[6,"§ 126 HGB","OHG: persönliche Haftung der Gesellschafter.",3],
+[6,"§ 161 HGB","KG: Begriff (I); OHG-Recht gilt entsprechend (II).",2],
+[6,"§ 164 HGB","Kommanditisten sind von der Geschäftsführung ausgeschlossen.",1],
+[6,"§ 170 HGB","Kommanditist ist nicht zur Vertretung befugt.",3],
+[6,"§ 171 I HGB","Kommanditist haftet bis zur Einlage; nach Leistung ausgeschlossen.",3],
+[2,"§ 362 I HGB","Schweigen eines Kaufmanns auf einen Antrag (Geschäftsbesorgung) gilt als Annahme.",1],
+[6,"§ 13 GmbHG","GmbH ist juristische Person (I); haftet nur mit Gesellschaftsvermögen (II); Handelsgesellschaft (III).",2],
+[6,"§ 35 GmbHG","Der Geschäftsführer vertritt die GmbH.",3],
+[6,"§ 78 AktG","Der Vorstand vertritt die AG.",1]
+];
+
+/* Prüfungsschemata – ">" = Unterpunkt */
+const SCHEMAS=[
+{le:1,t:"Gutachten – Grundgerüst",s:["Obersatz: „A könnte gegen B einen Anspruch auf … gem. § … haben.“","Voraussetzungen nennen: „Dazu müsste …“","Je Merkmal: Obersatz → Definition → Subsumtion → Zwischenergebnis","Unproblematisches kurz (Urteilsstil), Probleme ausführlich","Schubladenweise schließen: alle Obersätze beantworten","Gesamtergebnis: „Folglich kann A von B … verlangen.“"]},
+{le:2,t:"Anspruch aus Kaufvertrag (§ 433)",s:["Anspruch entstanden? → wirksamer Kaufvertrag","I. Angebot",">Willenserklärung: objektiv + subjektiv (Handlungs-, Erklärungs-, Geschäftswille)",">Inhalt: essentialia negotii (keine invitatio ad offerendum)",">Wirksam: Abgabe, Zugang, kein Widerruf (§ 130 I)","II. Annahme",">vorbehaltlose Zustimmung (sonst § 150 II)",">Abgabe, Zugang","III. Wirksamkeitshindernisse",">Geschäftsfähigkeit (§§ 104 ff.)",">ggf. Stellvertretung (§ 164)",">ggf. Nichtigkeit (§§ 134, 138)","Ergebnis"]},
+{le:3,t:"Willenserklärung eines Minderjährigen",s:["1. Minderjährig gem. §§ 106, 2?","2. Lediglich rechtlich vorteilhaft (§ 107)? → dann wirksam","3. Einwilligung des gesetzlichen Vertreters?",">a) ausdrücklich oder konkludent (§§ 107, 183)",">b) Taschengeld (§ 110): Leistung vollständig mit überlassenen Mitteln bewirkt?","4. Genehmigung (§§ 108 I, 184 I)? Bis dahin schwebend unwirksam"]},
+{le:4,t:"Stellvertretung (§ 164 I)",s:["Einleitung: „X hat selbst keine WE abgegeben. Die WE des Y könnte gem. § 164 I für und gegen X wirken.“","1. Eigene Willenserklärung (Abgrenzung zum Boten; § 165)","2. Im fremden Namen",">ausdrücklich oder aus den Umständen (§ 164 I 2)",">unternehmensbezogenes Geschäft",">Ausnahme: Geschäft für den, den es angeht","3. Mit Vertretungsmacht",">Vollmacht (§ 167) – erloschen? (§ 168)",">gesetzlich (§ 1629, § 720 BGB, § 124 HGB, § 35 GmbHG)",">Prokura (§§ 49, 50 HGB)",">Duldungs-/Anscheinsvollmacht (nur bei Anlass)","Rechtsfolge: WE wirkt für und gegen den Vertretenen","Wenn (–): Genehmigung (§ 177 I)? Sonst § 179 gegen den Vertreter"]},
+{le:4,t:"Vertreter ohne Vertretungsmacht (§ 179 I)",s:["1. Vertragsschluss im fremden Namen","2. ohne Vertretungsmacht","3. Genehmigung verweigert (§ 177 I)","4. kein Ausschluss: Dritter kannte den Mangel nicht (§ 179 III)","Rechtsfolge: Wahl Erfüllung oder Schadensersatz (Differenz Leistung/Gegenleistung)"]},
+{le:5,t:"Eigentumslage (§ 929 S. 1 / § 932)",s:["Start: „Ursprünglich war X Eigentümer (§ 903). Er könnte sein Eigentum gem. § 929 S. 1 an Y verloren haben.“","1. Einigung (dinglicher Vertrag – nicht der Kaufvertrag!)",">Minderjähriger Erwerber: lediglich rechtlich vorteilhaft (§ 107)","2. Übergabe","3. Einigsein bei Übergabe","4. Berechtigung (Eigentümer oder § 185)","Wenn (–): gutgläubiger Erwerb (§ 932)",">guter Glaube an das Eigentum (keine Kenntnis, keine grobe Fahrlässigkeit, § 932 II)",">kein Abhandenkommen (§ 935)","Chronologisch bis zum letzten Erwerb weiterprüfen"]},
+{le:5,t:"Herausgabe (§ 985)",s:["1. Anspruchsteller = Eigentümer (Eigentumslage chronologisch prüfen)","2. Anspruchsgegner = Besitzer (§ 854)","3. Kein Recht zum Besitz (§ 986)","Rechtsfolge: Herausgabe"]},
+{le:5,t:"Leistungskondiktion (§ 812 I 1 Alt. 1)",s:["1. Etwas erlangt (Eigentum, Besitz …)","2. Durch Leistung des Anspruchstellers (bewusst, zweckgerichtet)","3. Ohne Rechtsgrund (kein wirksamer Vertrag – z. B. § 108, § 142 I)","Rechtsfolge: Herausgabe oder Wertersatz (§ 818)"]},
+{le:6,t:"Kaufmann (§ 1 HGB)",s:["1. Gewerbe",">selbstständig",">nach außen erkennbar",">planmäßig, auf gewisse Dauer",">erlaubt",">Gewinnerzielungsabsicht (darf unterstellt werden)",">kein freier Beruf","2. Handelsgewerbe (§ 1 II): kaufmännischer Geschäftsbetrieb nach Art oder Umfang erforderlich","3. Betreiben (persönlich berechtigt und verpflichtet)","Sonst: Kannkaufmann (§ 2) oder Formkaufmann (§ 6)?"]},
+{le:6,t:"Anspruch gegen Gesellschaft + Gesellschafter",s:["Stufe 1: Anspruch gegen die Gesellschaft",">GbR: § 433 II i. V. m. § 705 II BGB",">OHG: § 433 II BGB i. V. m. § 105 II HGB",">KG: § 433 II BGB i. V. m. §§ 161 II, 105 II HGB",">Vertragsschluss über § 164 I – Vertretungsmacht: GbR § 720 I (gemeinsam), OHG § 124 I (einzeln), KG nur Komplementär (§ 170), GmbH § 35 GmbHG","Stufe 2: Haftung des Gesellschafters",">Besteht eine Verbindlichkeit der Gesellschaft? (akzessorisch)",">GbR § 721 BGB · OHG § 126 HGB · Komplementär §§ 161 II, 126 HGB",">Kommanditist: nur bis zur Einlage (§ 171 I)",">GmbH/AG: keine persönliche Haftung"]},
+{le:7,t:"Schadensersatz (§ 823 I)",s:["1. Rechtsgutverletzung","2. Verletzungshandlung (Tun; Unterlassen bei Handlungspflicht)","3. Haftungsbegründende Kausalität (conditio sine qua non + Adäquanz)","4. Rechtswidrigkeit (indiziert; Rechtfertigung?)","5. Verschulden (Vorsatz oder Fahrlässigkeit)","6. Schaden + haftungsausfüllende Kausalität (Differenzhypothese)"]}
+];
+
+/* [LE, Frage, Antworten, richtige Antwort, Erklärung, Sterne] */
+const DRILL=[
+[1,"In welcher Reihenfolge prüfst du Anspruchsgrundlagen?",["Vertrag → quasivertraglich → dinglich → Delikt → Bereicherung","Delikt → Vertrag → Bereicherung → dinglich","Bereicherung → Vertrag → Delikt","Egal, Hauptsache alle"],0,"Vertragliche Ansprüche zuerst, Bereicherung zuletzt – so verlangt es die Fallmethodik im Skript.",3],
+[1,"Das HZA kauft Druckerpapier beim Händler U. Welches Rechtsgebiet ist einschlägig?",["Öffentliches Recht, weil eine Behörde beteiligt ist","Privatrecht – das HZA handelt wie ein Privater","Steuerrecht","Strafrecht"],1,"Nimmt ein Hoheitsträger am Zivilrechtsverkehr teil, ist er selbst Privatrechtssubjekt. Mängelrechte muss er vor dem Zivilgericht durchsetzen.",2],
+[1,"Welcher Satz ist ein korrekter Obersatz?",["A hat gegen B einen Anspruch aus § 433 II BGB.","A könnte gegen B einen Anspruch auf Zahlung von 1.000 € gem. § 433 II BGB haben.","Der Anspruch besteht, weil ein Vertrag vorliegt.","§ 433 II BGB ist erfüllt."],1,"Der Obersatz steht im Konjunktiv und nennt wer, was, von wem, woraus. Die anderen Sätze nehmen das Ergebnis vorweg (Urteilsstil).",3],
+[1,"Ist § 1 BGB eine Anspruchsgrundlage?",["Ja","Nein"],1,"§ 1 BGB regelt den Beginn der Rechtsfähigkeit – niemand kann daraus etwas verlangen.",2],
+[1,"Der Sachverhalt wirkt lückenhaft. Was tust du?",["Realistisch ergänzen","Vollständigkeit und Richtigkeit unterstellen","Alternativlösungen für alle Varianten schreiben"],1,"Häufiger Klausurfehler laut Skript: Wer den Sachverhalt „ergänzt“, verfälscht ihn – und die Lösung wird falsch.",2],
+[1,"Du stellst fest: kein Angebot. Wie endet dein Gutachten?",["Mit „Kein Angebot.“","Alle Obersätze beantworten: kein Angebot → kein Vertrag → kein Anspruch","Du prüfst trotzdem die Annahme"],1,"Schubladenweise schließen: Jede aufgeworfene Frage (Anspruch? Vertrag? Angebot?) bekommt ein Ergebnis.",3],
+[2,"Ein Handy liegt mit Preisschild im Schaufenster. Was ist das rechtlich?",["Ein Angebot an jedermann","Eine invitatio ad offerendum","Eine Annahme","Ein Vorvertrag"],1,"Dem Händler fehlt der Rechtsbindungswille – er will nicht an jeden gebunden sein. Das Angebot macht der Kunde.",3],
+[2,"Lukas inseriert für 35 €. Christina bietet 30 €, Lukas sagt Ja. Wer hat das Angebot gemacht?",["Lukas mit der Anzeige","Christina mit 30 €","Niemand – kein Vertrag"],1,"Die Anzeige ist eine invitatio ad offerendum. Christinas 30 € sind das Angebot, Lukas nimmt an. (Wäre die Anzeige ein Angebot, wäre die 30 € eine Annahme mit Änderung, § 150 II.)",3],
+[2,"Ortsfremder G winkt bei der Weinversteigerung einem Bekannten und bekommt den Zuschlag. Ergebnis nach h. M.?",["Keine WE mangels Handlungswillen","WE wirksam, aber anfechtbar (Erklärungswille fehlt)","Vertrag nichtig nach § 134"],1,"Handlungswille liegt vor (bewusstes Winken), der Erklärungswille fehlt. H. M.: WE wirksam, aber anfechtbar – in der Klausur genügt dieser Hinweis.",3],
+[2,"Der hypnotisierte Onkel erklärt die Schenkung seines Ferraris. Liegt eine WE vor?",["Ja, aber anfechtbar","Nein – kein Handlungswille","Ja, voll wirksam"],1,"Handeln unter Hypnose ist kein willentlich gesteuertes Verhalten. Ohne Handlungswillen gibt es keine Willenserklärung.",3],
+[2,"V vertippt sich und bietet sein Auto für 10.200 € statt 12.000 € an. Ergebnis?",["Keine WE","WE wirksam, aber anfechtbar (Geschäftswille fehlt)","Vertrag über 12.000 €"],1,"V wollte rechtsgeschäftlich handeln, aber nicht mit diesem Inhalt. Der fehlende Geschäftswille macht die WE nicht unwirksam – nur anfechtbar.",3],
+[2,"B bestellt „1 Dutzend“ Brötchen und meint 6. Worüber ist der Vertrag geschlossen?",["6 Brötchen","12 Brötchen","Kein Vertrag – Dissens"],1,"Auslegung nach dem objektiven Empfängerhorizont (§§ 133, 157): Ein Dutzend sind nach allgemeinem Sprachgebrauch 12.",3],
+[2,"Kündigung am Werktag um 16:30 Uhr in den Briefkasten geworfen, gelesen erst Tage später. Wann ist sie zugegangen?",["Erst beim Lesen","Am selben Tag","Am nächsten Werktag"],1,"Zugang = Möglichkeit der Kenntnisnahme unter gewöhnlichen Umständen; an Werktagen bis etwa 18 Uhr. Tatsächliche Kenntnis ist egal.",3],
+[2,"Wann ist ein Widerruf nach § 130 I 2 wirksam?",["Wenn er bis zum Lesen der Erklärung zugeht","Wenn er vorher oder gleichzeitig mit der Erklärung zugeht","Immer innerhalb von 14 Tagen"],1,"Der Widerruf muss spätestens gleichzeitig mit der Erklärung zugehen. Danach ist die WE bereits wirksam.",3],
+[2,"Mitbewohnerin Marie schickt Friederikes vollen Warenkorb ab. Kaufvertrag?",["Ja, Friederike hat den Korb gefüllt","Nein – Friederike hat die WE nicht abgegeben (a. A. vertretbar)","Ja, Marie ist Vertreterin"],1,"Abgabe heißt: willentlich in Verkehr bringen. Das hat Friederike nicht getan. Nach a. A. wirksam bei zurechenbarer Veranlassung – beides vertretbar.",3],
+[2,"Muss die Anfechtung in der Privatrecht-Klausur geprüft werden?",["Ja, mit allen Voraussetzungen","Nein – Hinweis „wirksam, aber anfechtbar“ genügt"],1,"Laut Skript ist die Anfechtung nicht Gegenstand der Veranstaltung. Ausnahme: Ist sie im Sachverhalt schon erklärt, nennst du die Folge § 142 I.",3],
+[2,"A überlässt B sein Fahrrad kostenlos für eine Woche. Vertragstyp?",["Miete","Leihe","Schenkung"],1,"Unentgeltliche Gebrauchsüberlassung = Leihe (§ 598). Gegen Entgelt wäre es Miete (§ 535).",2],
+[2,"Eine Werkstatt soll ein Fahrrad reparieren. Vertragstyp?",["Dienstvertrag","Werkvertrag","Auftrag"],1,"Geschuldet ist ein Erfolg (repariertes Rad) gegen Vergütung → Werkvertrag (§ 631).",2],
+[3,"Ein 4-jähriges Kind ist …",["rechts- und geschäftsfähig","rechtsfähig, aber geschäftsunfähig","weder rechts- noch geschäftsfähig"],1,"Rechtsfähig ab Vollendung der Geburt (§ 1), geschäftsunfähig unter 7 (§ 104 Nr. 1). Klassischer Verwechslungsfehler.",3],
+[3,"Die 16-jährige Christina kauft Getränke für 100 € und zahlt sofort mit Taschengeld zur freien Verfügung. Ergebnis?",["Schwebend unwirksam","Wirksam nach § 110","Nichtig"],1,"Kein rechtlicher Vorteil (Zahlungspflicht), keine ausdrückliche Einwilligung – aber § 110: Leistung mit überlassenen Mitteln vollständig bewirkt.",3],
+[3,"Christina vereinbart den Kauf eines Tischsets für 30 €, bezahlt wird erst bei Abholung. Ergebnis jetzt?",["Wirksam nach § 110","Schwebend unwirksam, § 108 I","Nichtig, § 105"],1,"§ 110 greift erst, wenn die Leistung bewirkt ist. Bis zur Genehmigung der Eltern ist der Vertrag schwebend unwirksam.",3],
+[3,"Eine 16-Jährige bekommt Ballons geschenkt (ohne Folgepflichten). Schenkungsvertrag wirksam?",["Nein, Eltern müssen einwilligen","Ja – lediglich rechtlich vorteilhaft, § 107","Nur nach Genehmigung"],1,"Sie erwirbt nur einen Anspruch, ohne selbst etwas zu schulden → ausschließlich rechtlich vorteilhaft.",3],
+[3,"Ein Minderjähriger kauft eine Spielkonsole weit unter Wert. Lediglich rechtlich vorteilhaft?",["Ja, weil wirtschaftlich günstig","Nein – Kaufvertrag begründet immer die Zahlungspflicht"],1,"Es zählt nur die rechtliche Wirkung. Ein gegenseitiger Vertrag ist nie lediglich rechtlich vorteilhaft.",3],
+[3,"Der Händler hält den 17-Jährigen für volljährig. Schützt ihn das?",["Ja, guter Glaube an die Volljährigkeit","Nein – Minderjährigenschutz geht vor"],1,"Der gute Glaube an die Geschäftsfähigkeit wird nicht geschützt.",3],
+[4,"Der 5-jährige Frederik gibt beim Bäcker den Zettel des Vaters ab. Zwischen wem kommt der Kaufvertrag zustande?",["Frederik und Bäcker","Vater und Bäcker – Frederik ist Bote","Gar nicht, Frederik ist geschäftsunfähig"],1,"Frederik gibt keine eigene WE ab (kann er nach § 105 I auch nicht), er überbringt die des Vaters → Bote. Ein Bote darf geschäftsunfähig sein.",3],
+[4,"Die 17-jährige Beate kauft im Auftrag von Anna eine Handyhülle. Kann sie Anna vertreten?",["Nein, sie ist minderjährig","Ja, § 165 – für sie rechtlich neutral"],1,"Ein beschränkt Geschäftsfähiger kann Vertreter sein. Sagt Beate nichts von Anna, hilft das Geschäft für den, den es angeht (Bargeschäft).",3],
+[4,"Mitarbeiter M bestellt per Firmen-E-Mail mit Signatur des U Büromaterial, ohne „im Namen von U“ zu schreiben. Vertragspartner?",["M","U – unternehmensbezogenes Geschäft"],1,"Aus den Umständen (§ 164 I 2) ist erkennbar, dass für das Unternehmen gehandelt wird. Im Zweifel wird der Inhaber Vertragspartner.",3],
+[4,"Der fristlos gekündigte Einkäufer E bestellt mit alten Formularen für das Warenhaus W. Vertretungsmacht?",["Ja, Vollmacht besteht fort","Nein – Vollmacht erloschen mit dem Arbeitsverhältnis, § 168 S. 1","Ja, Anscheinsvollmacht"],1,"Mit der Kündigung endet das Grundverhältnis und damit die Vollmacht. Für Duldungs- oder Anscheinsvollmacht fehlen Anhaltspunkte.",3],
+[4,"B verkauft täglich am Kiosk von K Zigaretten; K weiß das und lässt ihn. Welche Vertretungsmacht kommt in Betracht?",["Anscheinsvollmacht","Duldungsvollmacht","Prokura"],1,"K kennt das Handeln und duldet es → Duldungsvollmacht. Wüsste er nichts, hätte es aber erkennen können → Anscheinsvollmacht.",3],
+[4,"Der Vertretene verweigert die Genehmigung, der Dritte wusste nichts vom Mangel. Was kann der Dritte?",["Nichts","Vom Vertreter wahlweise Erfüllung oder Schadensersatz, § 179 I","Nur vom Vertretenen Schadensersatz"],1,"§ 179 I schützt den gutgläubigen Dritten. Kannte er den Mangel, ist die Haftung ausgeschlossen (§ 179 III).",3],
+[4,"Vertrag ohne Vertretungsmacht über einen Pkw: Preis 10.000 €, Wert 9.000 €. Schaden des Verkäufers nach § 179?",["10.000 €","9.000 €","1.000 €"],2,"Schaden = Differenz von Leistung und Gegenleistung: 10.000 € − 9.000 € = 1.000 €.",3],
+[4,"Sachbearbeiter S darf intern bis 500 € abschließen, schließt aber über 1.000 € ab (keine Prokura). Folge?",["Vertrag voll wirksam","Vertreter ohne Vertretungsmacht – Genehmigung nach § 177 I nötig"],1,"Auch das Überschreiten der Vollmacht ist Handeln ohne Vertretungsmacht. Anders bei der Prokura – die ist nach außen unbeschränkbar (§ 50 HGB).",3],
+[5,"Wie viele Rechtsgeschäfte stecken in einem Barkauf beim Bäcker?",["1","2","3"],2,"Kaufvertrag + Übereignung der Brötchen + Übereignung des Geldes (Trennungsprinzip).",3],
+[5,"Der Kaufvertrag eines Minderjährigen ist unwirksam, die Ware wurde übergeben. Ist er Eigentümer geworden?",["Nein, ohne Kaufvertrag kein Eigentum","Ja, möglich – die Einigung nach § 929 ist lediglich rechtlich vorteilhaft"],1,"Abstraktionsprinzip: Die Übereignung ist unabhängig vom Kaufvertrag wirksam. Rückabwicklung über § 812.",3],
+[5,"Wer ist Besitzer der Brötchen in der Bäckerei – die angestellte Verkäuferin?",["Ja, sie hat die tatsächliche Gewalt","Nein – sie ist Besitzdienerin (§ 855), Besitzer ist der Inhaber"],1,"Wer weisungsgebunden für einen anderen die Gewalt ausübt, ist nur Besitzdiener.",2],
+[5,"Nico sagt Daniel, das Rad gehöre Elke, er dürfe es aber verkaufen (gelogen). Erwirbt Daniel gutgläubig?",["Ja, er glaubt an die Verfügungsbefugnis","Nein – § 932 schützt nur den guten Glauben an das Eigentum"],1,"Daniel weiß, dass Nico nicht Eigentümer ist → bösgläubig (§ 932 II). Elke bleibt Eigentümerin und kann nach § 985 herausverlangen.",3],
+[5,"Ein gestohlenes Fahrrad wird an einen gutgläubigen Käufer übereignet. Erwirbt er Eigentum?",["Ja, § 932","Nein, § 935 I – abhandengekommen"],1,"Bei abhanden gekommenen Sachen ist gutgläubiger Erwerb ausgeschlossen (Veranlassungsprinzip).",3],
+[5,"Vermieterin verlangt während der Mietzeit nach § 985 den Pkw vom Mieter heraus. Erfolg?",["Ja, sie ist Eigentümerin","Nein – der Mieter hat ein Recht zum Besitz (§ 986)"],1,"Der wirksame Mietvertrag gibt dem Mieter ein Recht zum Besitz.",3],
+[5,"Daniel ficht den Kaufvertrag wirksam an. Wie bekommt er seine 50 € zurück?",["§ 985","§ 812 I 1 Alt. 1","§ 433 I"],1,"Nico hat Eigentum am Geldschein durch Leistung erlangt; durch die Anfechtung (§ 142 I) fehlt der Rechtsgrund.",3],
+[5,"Wo prüfst du bei § 929 die „Einigung“?",["Das ist der Kaufvertrag","Ein eigener dinglicher Vertrag – meist bei der Übergabe"],1,"Häufiger Klausurfehler: Die Einigung ist nicht der Kaufvertrag. Sie wird separat (oft konkludent) bei der Übergabe geschlossen.",3],
+[6,"A und C verkaufen den ganzen Sommer Eis an der Promenade und planen das auch für die nächsten Jahre. Gewerbe?",["Nein, nur Urlaubskasse","Ja – selbstständig, erkennbar, planmäßig auf Dauer, erlaubt, Gewinnabsicht","Nein, freier Beruf"],1,"Alle Merkmale liegen vor; eine Saisontätigkeit genügt, wenn sie planmäßig angelegt ist.",3],
+[6,"Eine Rechtsanwältin betreibt eine Kanzlei. Gewerbe?",["Ja","Nein – freier Beruf"],1,"Freie Berufe (§ 1 II PartGG) sind kein Gewerbe.",2],
+[6,"Ein Bratwurststand in der Fußgängerzone, Barzahlung, kleines Sortiment, nicht eingetragen. Kaufmann?",["Ja, Istkaufmann","Nein – kein Handelsgewerbe; durch Eintragung könnte er Kannkaufmann werden"],1,"Nach Art des Betriebs ist kein kaufmännischer Geschäftsbetrieb erforderlich. § 2 HGB: Eintragung freiwillig, wirkt konstitutiv.",3],
+[6,"Prokurist P darf intern nur bis 50.000 € abschließen, kauft aber für 80.000 €. Ist der Kaufmann gebunden?",["Nein, Überschreitung","Ja – Beschränkung Dritten gegenüber unwirksam, § 50 HGB"],1,"Die Prokura ist im Außenverhältnis unbeschränkbar. Die interne Grenze betrifft nur das Innenverhältnis.",3],
+[6,"Beach-Bar-GbR, Vertrag regelt nichts zur Vertretung. J bestellt allein Sekt „für die GbR“. Anspruch gegen die GbR?",["Ja, J ist Gesellschafter","Nein – Gesamtvertretung (§ 720 I), J handelt ohne Vertretungsmacht"],1,"Ohne Regelung gilt das gesetzliche Leitbild: alle Gesellschafter gemeinsam.",3],
+[6,"Im selben Fall: Haftet Gesellschafter K persönlich?",["Ja, nach § 721","Nein – mangels Verbindlichkeit der GbR (akzessorisch)"],1,"Die Gesellschafterhaftung setzt eine Gesellschaftsschuld voraus. Zweistufig prüfen!",3],
+[6,"OHG-Gesellschafter A bestellt allein Ware für die OHG. Wirksam vertreten?",["Nein, Gesamtvertretung","Ja – Einzelvertretung, § 124 I HGB"],1,"Bei der OHG darf grundsätzlich jeder Gesellschafter allein vertreten.",3],
+[6,"Kommanditist Z hat seine Einlage voll geleistet. Haftet er für die Kaufpreisschuld der KG?",["Ja, wie ein Komplementär","Nein – § 171 I HGB"],1,"Die Haftung des Kommanditisten ist auf die Einlage beschränkt und nach Leistung ausgeschlossen.",3],
+[6,"Kommanditist Z bestellt im Namen der KG Boxen. Ist die KG verpflichtet?",["Ja","Nein – Kommanditisten haben keine Vertretungsmacht, § 170 HGB"],1,"Vertreten dürfen nur die Komplementäre (§§ 161 II, 124 I HGB).",3],
+[6,"Wer gibt bei der GmbH & Co. KG tatsächlich die Willenserklärung für die KG ab?",["Die Kommanditisten","Der Geschäftsführer der Komplementär-GmbH","Die Gesellschafterversammlung"],1,"Zweistufig: KG ← Komplementär-GmbH (§§ 161 II, 124 HGB) ← deren Geschäftsführer (§ 35 GmbHG).",3],
+[6,"Mitarbeiter Markus der Schöner Garten GmbH bekommt keinen Lohn. Wen verklagt er?",["Geschäftsführer S persönlich","Die GmbH","Alle Gesellschafter"],1,"Arbeitgeberin ist die GmbH als juristische Person; die Gesellschafter haften nicht persönlich (§ 13 II GmbHG).",3],
+[6,"Ist eine GbR Formkaufmann nach § 6 HGB?",["Ja","Nein"],1,"Handelsgesellschaften sind OHG, KG, GmbH, AG – die GbR gehört nicht dazu.",2],
+[7,"A fährt C absichtlich an, Cs Brille zerbricht. Anspruchsgrundlage für die Brille?",["§ 433 I BGB","§ 823 I BGB – Eigentumsverletzung","§ 812 BGB"],1,"Kein Vertrag zwischen A und C; Verletzung des Eigentums an der Brille, vorsätzlich und rechtswidrig.",3],
+[7,"Schützt § 823 I das reine Vermögen?",["Ja","Nein – nur absolute Rechte und Rechtsgüter"],1,"Bloße Vermögensinteressen und Forderungen fallen nicht unter § 823 I.",2],
+[7,"Welches Verschulden verlangt § 823 I?",["Nur Vorsatz","Vorsatz oder grobe Fahrlässigkeit","Vorsatz oder (einfache) Fahrlässigkeit"],2,"Gesetzeswortlaut: „vorsätzlich oder fahrlässig“. Das Skript (8.2.5) schreibt versehentlich „grob fahrlässig“.",3]
+];
+
+const KEY="kf-privatrecht-v1";
+let S={tab:"karten",mode:"alle",le:7,minStar:1,shuffle:true,dir:"pi",box:{},wrong:{},kmode:"due"};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+/* Kastensystem: nach „Gewusst“ rückt die Karte einen Kasten weiter und kommt erst nach INT Tagen wieder */
+const INT={1:1,2:2,3:4,4:8,5:16};
+if(!S.box)S.box={};
+if(S.known||S.again){for(const id in S.known||{})S.box[id]={b:2,due:today()};for(const id in S.again||{})S.box[id]={b:1,due:today()};delete S.known;delete S.again}
+if(S.core){S.minStar=3;delete S.core}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const inScope=le=>S.mode==="alle"||(S.mode==="nur"?le===S.le:le<=S.le);
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sess={};
+const resetSess=()=>{for(const k of ["karten","paras","drill"])sess[k]=null;sess.schema={i:0,shown:0}};
+resetSess();
+const main=document.getElementById("main");
+
+function items(kind){
+  if(kind==="karten")return CARDS.map((c,i)=>({id:"k"+i,le:c[0],st:c[1],f:c[2],b:c[3],n:c[4]}));
+  if(kind==="paras")return PARAS.map((p,i)=>({id:"p"+i,le:p[0],n:p[1],t:p[2],st:p[3]}));
+  return DRILL.map((d,i)=>({id:"d"+i,le:d[0],q:d[1],o:d[2],c:d[3],e:d[4],st:d[5]}));
+}
+const scoped=kind=>items(kind).filter(x=>inScope(x.le)&&x.st>=S.minStar);
+function build(kind,only){
+  let a=scoped(kind);
+  if(kind==="drill"){if(only)a=a.filter(x=>S.wrong[x.id]);return {deck:mix(a),i:0,ok:0,no:0,only:!!only,pick:null}}
+  const t=today();
+  if(S.kmode==="due"){
+    const rev=a.filter(x=>S.box[x.id]&&S.box[x.id].due<=t),neu=a.filter(x=>!S.box[x.id]);
+    a=(S.shuffle?mix(rev):rev).sort((x,y)=>S.box[x.id].b-S.box[y.id].b).concat(S.shuffle?mix(neu):neu);
+  }else{
+    if(S.kmode==="weak")a=a.filter(x=>S.box[x.id]&&S.box[x.id].b===1);
+    if(S.shuffle)a=mix(a);
+  }
+  return {deck:a,i:0,flip:false,ok:0,no:0,pick:null};
+}
+const scopeLabel=()=>S.mode==="alle"?"alle Lerneinheiten":(S.mode==="nur"?"nur LE "+S.le:"LE 1–"+S.le);
+
+function renderCards(kind){
+  if(!sess[kind])sess[kind]=build(kind,false);
+  const s=sess[kind],n=s.deck.length;
+  const all=scoped(kind),t=today(),cnt=[0,0,0,0,0,0];let due=0;
+  for(const x of all){const bx=S.box[x.id];if(!bx){cnt[0]++;due++}else{cnt[bx.b]++;if(bx.due<=t)due++}}
+  const sure=cnt[4]+cnt[5];
+  const top=`<div class="bar"><span>${due} fällig · ${scopeLabel()}</span><span class="meter" title="Kasten 4–5"><i style="width:${all.length?Math.round(sure/all.length*100):0}%"></i></span></div>
+  <div class="boxes"><div><b>${cnt[0]}</b>neu</div>${[1,2,3,4,5].map(k=>`<div><b>${cnt[k]}</b>K${k}</div>`).join("")}</div>
+  <div class="chips"><button class="chip ${S.kmode==="due"?"on":""}" data-a="km" data-k="due">Fällig</button><button class="chip ${S.kmode==="all"?"on":""}" data-a="km" data-k="all">Alle (pauken)</button><button class="chip ${S.kmode==="weak"?"on":""}" data-a="km" data-k="weak">Unsicher (K1: ${cnt[1]})</button><button class="chip ${S.shuffle?"on":""}" data-a="shuffle">Mischen</button>${kind==="paras"?`<button class="chip" data-a="dir">${S.dir==="pi"?"§ → Inhalt":"Inhalt → §"}</button>`:""}</div>`;
+  if(!n){main.innerHTML=top+`<div class="empty">${S.kmode==="due"?"Heute nichts mehr fällig – stark! Mit „Alle (pauken)“ kannst du trotzdem weiterlernen.":S.kmode==="weak"?"Keine unsicheren Karten in Kasten 1.":"Keine Karten für diese Auswahl."}</div>`;return}
+  if(s.i>=n){main.innerHTML=top+`<div class="sum"><h2>Runde geschafft</h2><p>${s.ok}× gewusst · ${s.no}× „Nochmal“. Gewusste Karten kommen je nach Kasten erst in 1–16 Tagen wieder.</p><div class="row"><button class="b ghost" data-a="restart">Neue Runde</button><button class="b no" data-a="km" data-k="weak">Unsichere üben</button></div></div>`;return}
+  const it=s.deck[s.i];let front,back;
+  if(kind==="karten"){
+    front=`<div class="big">${it.f}</div>${it.n?'<div class="hint">§ auf der Rückseite mitlernen · tippen zum Umdrehen</div>':'<div class="hint">tippen zum Umdrehen</div>'}`;
+    back=`<div class="ans">${it.b}</div>${it.n?`<span class="norm">${it.n}</span>`:""}`;
+  }else if(S.dir==="pi"){
+    front=`<div class="big">${it.n}</div><div class="hint">Was regelt die Norm?</div>`;back=`<div class="ans">${it.t}</div><span class="norm">${it.n}</span>`;
+  }else{
+    front=`<div class="big" style="font-size:21px">${it.t}</div><div class="hint">Welche Norm?</div>`;back=`<div class="big">${it.n}</div><div class="ans">${it.t}</div>`;
+  }
+  main.innerHTML=top+`<button class="card anim" data-a="flip" aria-label="Karte umdrehen"><div class="in"><div class="tag"><span>LE ${it.le} · ${LE[it.le]}</span><span><span class="st">${stars(it.st)}</span> · ${S.box[it.id]?"K"+S.box[it.id].b:"neu"} · ${s.i+1}/${n}</span></div>${s.flip?back:front}</div></button>
+  <div class="row">${s.flip?'<button class="b no" data-a="no">Nochmal</button><button class="b yes" data-a="yes">Gewusst</button>':'<button class="b full" data-a="flip">Antwort zeigen</button>'}</div>`;
+}
+
+function renderSchema(){
+  const list=SCHEMAS.map((x,i)=>({...x,i})).filter(x=>inScope(x.le));
+  if(!list.length){main.innerHTML=`<div class="empty">Kein Schema für diese Auswahl.</div>`;return}
+  const ss=sess.schema;if(!list.find(x=>x.i===ss.i)){ss.i=list[0].i;ss.shown=0}
+  const cur=SCHEMAS[ss.i];
+  main.innerHTML=`<div class="chips">${list.map(x=>`<button class="chip ${x.i===ss.i?"on":""}" data-a="sch" data-i="${x.i}">${x.t}</button>`).join("")}</div>
+  <h2 class="t">${cur.t}</h2>
+  <ol class="steps">${cur.s.map((st,k)=>{const sub=st.startsWith(">");return `<li class="${sub?"sub":""} ${k>=ss.shown?"hid":""} ${k===ss.shown?"nx":""}" data-a="reveal" data-k="${k}">${sub?st.slice(1):st}</li>`}).join("")}</ol>
+  <div class="row"><button class="b full" data-a="step">${ss.shown<cur.s.length?"Nächster Punkt":"Fertig – nochmal?"}</button><button class="b ghost" data-a="all">Alles zeigen</button><button class="b ghost" data-a="hide">Verdecken</button></div>
+  <p class="small">Erst selbst überlegen, dann aufdecken. Tippen auf eine Zeile deckt bis dorthin auf.</p>`;
+}
+
+function renderDrill(){
+  if(!sess.drill)sess.drill=build("drill",false);
+  const s=sess.drill,n=s.deck.length,wN=scoped("drill").filter(x=>S.wrong[x.id]).length;
+  const top=`<div class="bar"><span>${s.ok} richtig · ${s.no} falsch · ${scopeLabel()}</span></div><div class="chips"><button class="chip ${s.only?"on":""}" data-a="donly">Nur Falsche (${wN})</button><button class="chip" data-a="drestart">Neu mischen</button></div>`;
+  if(!n){main.innerHTML=top+`<div class="empty">${s.only?"Keine falsch beantworteten Fragen offen.":"Keine Fragen für diese Auswahl."}</div>`;return}
+  if(s.i>=n){main.innerHTML=top+`<div class="sum"><h2>${s.ok} von ${n} richtig</h2><p>${s.ok===n?"Sauber durch.":"Die falschen landen im Stapel „Nur Falsche“."}</p><div class="row"><button class="b ghost" data-a="drestart">Alle neu</button><button class="b no" data-a="dwrongGo">Nur Falsche</button></div></div>`;return}
+  const it=s.deck[s.i];
+  main.innerHTML=top+`<div class="tag"><span>LE ${it.le} · ${LE[it.le]}</span><span><span class="st">${stars(it.st)}</span> · ${s.i+1}/${n}</span></div><div class="q">${it.q}</div>
+  <div class="opts">${it.o.map((o,k)=>`<button class="opt ${s.pick!==null?(k===it.c?"r":(k===s.pick?"w":"")):""}" data-a="pick" data-k="${k}" ${s.pick!==null?"disabled":""}>${o}</button>`).join("")}</div>
+  ${s.pick!==null?`<div class="ex"><b>${s.pick===it.c?"Richtig.":"Nicht ganz."}</b> ${it.e}</div><div class="row"><button class="b full" data-a="next">Weiter</button></div>`:""}`;
+}
+
+function renderFokus(){
+  main.innerHTML=`<div class="box"><h3>Klausur-Rahmen</h3><p>Modul-2-Klausur: <b>höchstens 30 % Privatrecht</b> (Blog der Modulbeauftragten, Abschlussklausur SoSe 2026 – für deinen Termin in ILIAS gegenchecken). Gefragt ist der <b>Gutachtenstil</b>; Altklausuren lagen nicht vor, die Auswahl hier folgt den Fällen aus Arbeitsheft, Folien und Klausurtipps im Skript.</p></div>
+  <div class="box"><h3>Sterne</h3><ul>
+  <li><span class="st">★★★</span> kommt in den Fällen immer wieder: Vertragsschluss & WE, Minderjährige, Stellvertretung, Abstraktionsprinzip, §§ 929/932/935, 985, 812, Kaufmann, Prokura, Vertretung + Haftung bei GbR/OHG/KG/GmbH</li>
+  <li><span class="st">★★☆</span> braucht man im Gutachten als Baustein (Definitionen, Rechtsfähigkeit, GmbH/KG-Grundlagen, § 823-Details)</li>
+  <li><span class="st">★☆☆</span> Rand: Vertragstypen, Besitzarten, Handelsregister, AG, Privatautonomie</li></ul><p>Oben umschalten: nur ★★★ · ab ★★ · alle.</p></div>
+  <div class="box"><h3>Kastensystem</h3><p>„Gewusst“ schiebt eine Karte einen Kasten weiter: K1 → morgen, K2 → in 2 Tagen, K3 → 4, K4 → 8, K5 → 16 Tage. „Nochmal“ wirft sie zurück in K1 und sie kommt in derselben Runde noch einmal. <b>Fällig</b> zeigt erst die fälligen Wiederholungen, dann neue Karten. <b>Alle (pauken)</b> ignoriert die Fälligkeit, z. B. kurz vor der Klausur.</p></div>
+  <div class="box"><h3>Gestrichen (Ballast)</h3><ul><li>BGB-Entstehungsgeschichte, Rechtsphilosophie-Zitate</li><li>Testier-, Vereinigungs-, Eheschließungsfreiheit im Detail</li><li>Anfechtung im Detail (laut Skript nicht Klausurstoff – nur „anfechtbar“)</li><li>Gründungsschritte AG, Auflösung/Liquidation/Sperrjahr bei GbR–AG</li><li>Steuervorteile der GmbH &amp; Co. KG, Handelsbücher, Seehandel</li></ul></div>
+  <div class="box"><h3>Typische Fehler (aus dem Skript)</h3><ul><li>Sachverhalt „ergänzen“ statt Vollständigkeit zu unterstellen</li><li>Gutachten nicht schubladenweise zu Ende geführt</li><li>Rechts- und Geschäftsfähigkeit verwechselt</li><li>Kaufvertrag als „Einigung“ bei § 929 genommen – Verstoß gegen Abstraktionsprinzip</li><li>Prokurist als Gewerbetreibender/Kaufmann behandelt</li><li>GmbH &amp; Co. KG nicht zweistufig vertreten</li><li>Gesellschafterhaftung ohne vorherige Gesellschaftsschuld bejaht</li></ul></div>
+  <div class="box"><h3>Formulierungsbausteine</h3><ul>
+  <li>„A könnte gegen B einen Anspruch auf … gem. § … haben. Dazu müsste …“</li>
+  <li>„B selbst hat keine WE abgegeben. Die WE des V könnte gem. § 164 I BGB für und gegen B wirken.“</li>
+  <li>„Die Voraussetzungen des § 164 I BGB liegen vor. Die WE des V wirkt unmittelbar für und gegen B. Damit liegt ein Angebot des B vor.“</li>
+  <li>„Ursprünglich war X Eigentümer gem. § 903 S. 1 BGB. Er könnte sein Eigentum gem. § 929 S. 1 BGB an Y verloren haben.“</li>
+  <li>„Die WE ist somit wirksam, aber anfechtbar.“</li></ul></div>
+  <div class="box"><h3>Fortschritt</h3><p class="small">Wird nur auf diesem Gerät gespeichert.</p><div class="row"><button class="b no" data-a="reset">${resetArm?"Wirklich alles löschen?":"Fortschritt zurücksetzen"}</button></div></div>`;
+}
+
+let resetArm=false;
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab));
+  document.querySelectorAll("#mode button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
+  const sel=document.getElementById("le");sel.value=String(S.le);sel.style.opacity=S.mode==="alle"?.55:1;
+  document.querySelectorAll("#stars button").forEach(b=>b.classList.toggle("on",+b.dataset.s===S.minStar));
+  if(S.tab==="karten"||S.tab==="paras")renderCards(S.tab);
+  else if(S.tab==="schema")renderSchema();
+  else if(S.tab==="drill")renderDrill();
+  else renderFokus();
+  save();
+}
+
+const sel=document.getElementById("le");
+sel.innerHTML=Object.keys(LE).map(k=>`<option value="${k}">LE ${k} – ${LE[k]}</option>`).join("");
+sel.addEventListener("change",()=>{S.le=+sel.value;if(S.mode==="alle")S.mode="nur";resetSess();render()});
+document.getElementById("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;resetSess();render()});
+document.getElementById("stars").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.minStar=+b.dataset.s;resetSess();render()});
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tab=b.dataset.t;resetArm=false;render();window.scrollTo(0,0)});
+
+function rate(ok){
+  const kind=S.tab,s=sess[kind],it=s.deck[s.i];
+  const t=today(),cur=S.box[it.id];
+  if(ok){const b=it.rq?1:Math.min((cur?cur.b:0)+1,5);S.box[it.id]={b,due:t+INT[b]};s.ok++}
+  else{S.box[it.id]={b:1,due:t};s.no++;if(!it.rq)s.deck.push({...it,rq:1})}
+  s.i++;s.flip=false;render();
+}
+main.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,kind=S.tab;
+  if(a==="flip"){sess[kind].flip=!sess[kind].flip;render()}
+  else if(a==="yes")rate(true);
+  else if(a==="no")rate(false);
+  else if(a==="shuffle"){S.shuffle=!S.shuffle;sess[kind]=build(kind);render()}
+  else if(a==="km"){S.kmode=b.dataset.k;sess[kind]=build(kind);render()}
+  else if(a==="restart"){sess[kind]=build(kind);render()}
+  else if(a==="dir"){S.dir=S.dir==="pi"?"ip":"pi";sess.paras.flip=false;render()}
+  else if(a==="sch"){sess.schema={i:+b.dataset.i,shown:0};render()}
+  else if(a==="step"){const c=SCHEMAS[sess.schema.i];sess.schema.shown=sess.schema.shown<c.s.length?sess.schema.shown+1:0;render()}
+  else if(a==="reveal"){sess.schema.shown=Math.max(sess.schema.shown,+b.dataset.k+1);render()}
+  else if(a==="all"){sess.schema.shown=SCHEMAS[sess.schema.i].s.length;render()}
+  else if(a==="hide"){sess.schema.shown=0;render()}
+  else if(a==="pick"){const s=sess.drill,it=s.deck[s.i];if(s.pick!==null)return;s.pick=+b.dataset.k;if(s.pick===it.c){s.ok++;delete S.wrong[it.id]}else{s.no++;S.wrong[it.id]=1}render()}
+  else if(a==="next"){sess.drill.i++;sess.drill.pick=null;render();window.scrollTo(0,0)}
+  else if(a==="donly"){sess.drill=build("drill",!sess.drill.only);render()}
+  else if(a==="drestart"){sess.drill=build("drill",false);render()}
+  else if(a==="dwrongGo"){sess.drill=build("drill",true);render()}
+  else if(a==="reset"){if(!resetArm){resetArm=true;render()}else{S.box={};S.wrong={};resetArm=false;resetSess();render()}}
+});
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
+  const kind=S.tab;
+  if((kind==="karten"||kind==="paras")&&sess[kind]&&sess[kind].i<sess[kind].deck.length){
+    if(e.key===" "||e.key==="Enter"){e.preventDefault();sess[kind].flip=!sess[kind].flip;render()}
+    else if(sess[kind].flip&&e.key==="1")rate(false);
+    else if(sess[kind].flip&&e.key==="2")rate(true);
+  }
+});
+render();
+}
+</script>
+</body>
+</html>
